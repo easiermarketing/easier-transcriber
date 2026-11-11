@@ -18,6 +18,7 @@ env.backends.onnx.wasm.numThreads = Math.min(8, Math.max(2, Math.floor((navigato
 const GPU_MODEL = 'onnx-community/whisper-small.en';
 const CPU_MODEL = 'onnx-community/whisper-base.en';
 const BLOCK_SECONDS = 30;
+const FIRST_BLOCK_SECONDS = 10;
 // Some GPUs (and some browser setups) accept WebGPU work but crawl through
 // it. A one-second test run must finish within this time or we use the CPU.
 // The first run also compiles the GPU shaders, which can take over 30 seconds
@@ -131,7 +132,17 @@ self.onmessage = async ({ data }) => {
       const duration = samples.length / SAMPLE_RATE;
       const segments = [];
 
-      for (const { start, end } of splitAtQuietPoints(samples, BLOCK_SECONDS)) {
+      // A short first block, so the first words show up early; the rest go in full-size blocks.
+      const blocks = Array.from(splitAtQuietPoints(samples, BLOCK_SECONDS));
+      if (blocks.length && (blocks[0].end - blocks[0].start) / SAMPLE_RATE > FIRST_BLOCK_SECONDS * 1.5) {
+        const first = blocks[0];
+        const head = Array.from(splitAtQuietPoints(samples.subarray(first.start, first.end), FIRST_BLOCK_SECONDS))[0];
+        if (head && head.end > 0 && first.start + head.end < first.end) {
+          blocks.splice(0, 1, { start: first.start, end: first.start + head.end }, { start: first.start + head.end, end: first.end });
+        }
+      }
+
+      for (const { start, end } of blocks) {
         const offset = start / SAMPLE_RATE;
         const blockEnd = end / SAMPLE_RATE;
         const audio = samples.subarray(start, end);
