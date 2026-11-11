@@ -105,7 +105,13 @@ export default function App() {
   }, [phase, job]);
 
   // Offered under a finished transcript: run the same file again with the larger model.
-  const canRunLarger = job?.kind === 'file' && !accurate && typeof navigator !== 'undefined' && Boolean(navigator.gpu) && Boolean(fileRef.current);
+  const [hasChip, setHasChip] = useState(false);
+  useEffect(() => {
+    let live = true;
+    Promise.resolve(navigator.gpu?.requestAdapter?.()).then((ad) => { if (live) setHasChip(Boolean(ad)); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  const canRunLarger = job?.kind === 'file' && !accurate && hasChip && Boolean(fileRef.current);
   const runLarger = () => {
     const file = fileRef.current;
     if (!file) return;
