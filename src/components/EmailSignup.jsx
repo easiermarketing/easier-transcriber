@@ -29,7 +29,7 @@ export default function EmailSignup() {
 
   if (state === 'done') {
     return (
-      <div className="bg-[var(--card)] border border-[var(--line-soft)] p-6 rounded-[var(--r-m)] text-center" role="status">
+      <div className="text-center py-4" role="status">
         <p className="font-semibold mb-1">Thanks, you're on the list.</p>
         <p className="text-sm text-[var(--fg-muted)]">The setup steps will arrive by email. You can unsubscribe in 1 click.</p>
       </div>
@@ -37,9 +37,9 @@ export default function EmailSignup() {
   }
 
   return (
-    <form onSubmit={submit} className="bg-[var(--card)] border border-[var(--line-soft)] p-6 rounded-[var(--r-m)]" noValidate>
-      <label htmlFor="signup-email" className="block font-semibold mb-1">
-        Want the setup steps and the odd tip by email?
+    <form onSubmit={submit} className="border-t border-[var(--line-soft)] pt-6 max-w-xl" noValidate>
+      <label htmlFor="signup-email" className="block text-base font-medium mb-3">
+        Want tips and updates by email?
       </label>
       <p className="text-sm text-[var(--fg-muted)] mb-4">Free. We never email your transcript.</p>
 
@@ -53,7 +53,7 @@ export default function EmailSignup() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="flex-1 min-w-0 px-4 py-3 rounded-full bg-[var(--bg-soft)] border border-white/20 text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--brand)]"
+          className="flex-1 min-w-0 px-4 py-3 rounded-full bg-[var(--bg-soft)] border border-[var(--line)] text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--brand)]"
         />
         {/* Hidden from people; bots fill it in. */}
         <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
@@ -71,9 +71,7 @@ export default function EmailSignup() {
           {message}
         </p>
       )}
-      <p className="text-xs text-[var(--fg-faint)] mt-3">
-        We keep only your email address, from Easier Now. Replies go to a real person. Unsubscribe any time.
-      </p>
+      <p className="text-sm text-[var(--fg-faint)] mt-3">We keep only your address and never your transcript. Unsubscribe any time.</p>
     </form>
   );
 }

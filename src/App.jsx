@@ -2,14 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import BrowserWarning from './components/BrowserWarning';
-import UploadZone from './components/UploadZone';
+import DropBox from './components/DropBox';
 import EmailSignup from './components/EmailSignup';
-import Explainer from './components/Explainer';
+import Questions from './components/Questions';
 import ExtensionCTA from './components/ExtensionCTA';
-import LinkInput from './components/LinkInput';
-import ModelStatus from './components/ModelStatus';
-import WorkingNotes from './components/WorkingNotes';
-import ProgressBar from './components/ProgressBar';
+import Working from './components/Working';
 import TranscriptOutput from './components/TranscriptOutput';
 import HelperPanel from './components/HelperPanel';
 import { isLightDevice, getAccurate, setAccurate, startOnProcessor } from './lib/modelChoice';
@@ -18,6 +15,7 @@ import { getYouTubeCaptions } from './lib/youtube';
 import { isHelperRunning, transcribeWithHelper } from './lib/helper';
 import { HELPER_CAN_HELP, chooseFallback } from './lib/fallback';
 import { isValidFile, isVideoFile } from './lib/utils';
+import { classifyLink } from './lib/links';
 
 // For direct links whose address has no file extension.
 const MIME_EXTENSIONS = {
@@ -50,6 +48,7 @@ export default function App() {
   const [helperTitle, setHelperTitle] = useState('');
   const [checkingHelper, setCheckingHelper] = useState(false);
   const [model, setModel] = useState({ ready: false, progress: 0, backend: '', loading: false });
+  const [audioReady, setAudioReady] = useState(false);
 
   const workerRef = useRef(null);
   const abortRef = useRef(null);
@@ -57,6 +56,7 @@ export default function App() {
   const fileRef = useRef(null);
   const audioSentRef = useRef(false);
   const audioRef = useRef(null);
+  const startedWithoutModel = useRef(false);
   const modelReadyRef = useRef(false);
   const forceWasmRef = useRef(startOnProcessor());
   const [accurate, setAccurateState] = useState(getAccurate());
@@ -85,6 +85,28 @@ export default function App() {
     navigator.wakeLock.request('screen').then((l) => { lock = l; }).catch(() => {});
     return () => { lock?.release().catch(() => {}); };
   }, [phase]);
+  // Percent in the tab title, because people switch tabs while it works.
+  const titleRef = useRef(document.title);
+  const percentRef = useRef(0);
+  useEffect(() => {
+    if (phase !== 'working') { document.title = titleRef.current; return undefined; }
+    const timer = setInterval(() => { document.title = `${percentRef.current}% · Easier Transcribe`; }, 1000);
+    return () => clearInterval(timer);
+  }, [phase]);
+  // Paste anywhere on the page: a link or a file goes straight in.
+  useEffect(() => {
+    const onPaste = (e) => {
+      if (phaseRef.current !== 'idle') return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      const [file] = Array.from(e.clipboardData?.files || []);
+      if (file && isValidFile(file)) { e.preventDefault(); handleFileRef.current(file); return; }
+      const text = e.clipboardData?.getData('text') || '';
+      if (classifyLink(text)) { e.preventDefault(); handleAnyLinkRef.current(text.trim()); }
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, []);
   useEffect(() => {
     if (!resultRef.current || !['done', 'helper', 'error'].includes(phase)) return;
     // Bring the result to just under the sticky header.
@@ -141,6 +163,7 @@ export default function App() {
     audioSentRef.current = false;
     audioRef.current = null;
     fileRef.current = null;
+    setAudioReady(false);
     setPhase('idle');
     setJob(null);
     setTranscript(null);
@@ -247,6 +270,7 @@ export default function App() {
   const handleFile = async (file) => {
     reset();
     fileRef.current = file;
+    startedWithoutModel.current = !modelReadyRef.current;
     setJob({ kind: 'file', label: file.name });
     setPhase('working');
     // Start loading Whisper while the audio is being prepared.
@@ -263,6 +287,7 @@ export default function App() {
       // Kept (not transferred) so we can hand it to a CPU worker if the GPU stalls.
       audioRef.current = audio;
       audioSentRef.current = true;
+      setAudioReady(true);
       startedRef.current = Date.now();
       lastProgressRef.current = Date.now();
       setStatus({ message: modelReadyRef.current ? runningOnRef.current : 'Getting ready', progress: 0, eta: 0 });
@@ -334,6 +359,12 @@ export default function App() {
     handleFile(file);
   };
 
+  const handleAnyLink = (link) => (classifyLink(link) === 'youtube' ? handleLink(link) : handleMediaLink(link));
+  const handleFileRef = useRef(null);
+  const handleAnyLinkRef = useRef(null);
+  handleFileRef.current = handleFile;
+  handleAnyLinkRef.current = handleAnyLink;
+
   const handleHelper = async () => {
     setCheckingHelper(true);
     const running = await isHelperRunning();
@@ -381,53 +412,53 @@ export default function App() {
   };
 
   const working = phase === 'working';
-  const liveTranscript = partial.length ? { title: job?.label, segments: partial } : null;
+  const words = partial.map((p) => p.text).join(' ').replace(/\s+/g, ' ').trim();
+  const overallPct = (() => {
+    if (!working) return 0;
+    if (job?.kind !== 'file') return Math.round((status.progress || 0) * 100);
+    const wModel = startedWithoutModel.current ? 0.35 : 0;
+    const m = wModel * (model.ready ? 1 : model.progress || 0);
+    const a = 0.1 * (audioReady ? 1 : Math.min(status.progress || 0, 0.95));
+    const t = audioReady && model.ready ? (1 - wModel - 0.1) * (status.progress || 0) : 0;
+    return Math.round((m + a + t) * 100);
+  })();
+  percentRef.current = overallPct;
 
   return (
     <div className="min-h-screen flex flex-col text-[var(--fg)]">
       <Header />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-12">
-        <section className="mb-12 text-center">
-          <p className="inline-flex items-center px-4 py-1 mb-4 rounded-full bg-[var(--brand-soft)] text-[var(--brand)] text-xs font-semibold uppercase tracking-[0.22em]">Free, private, no sign-up</p>
-          <h1 className="text-3xl md:text-5xl font-bold mb-4 text-[var(--fg)] leading-tight">
+      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pb-16">
+        <section className="hero text-center pt-10 sm:pt-16 pb-8 sm:pb-10">
+          <h1 className="text-3xl sm:text-5xl font-bold leading-tight text-[var(--fg)]">
             Turn any video, audio or YouTube link into text
           </h1>
-          <p className="text-xl text-[var(--fg-muted)] mb-2">Free. No sign-up. Your files stay on your device.</p>
+          <p className="text-lg sm:text-xl text-[var(--fg-muted)] mt-4">Free. No sign-up. Your files stay on your device.</p>
         </section>
-
-        {phase === 'idle' && <ExtensionCTA />}
 
         <BrowserWarning />
         <div ref={resultRef} />
 
         {phase === 'idle' && (
-          <section id="tool" className="space-y-4 mb-12">
+          <section id="tool" className="mb-6">
             <div onPointerEnter={(e) => { if (e.pointerType === 'mouse') warmUp(); }} onDragEnter={warmUp} onClickCapture={warmUp} onFocusCapture={warmUp}>
-              <UploadZone onFileSelect={handleFile} disabled={working} />
+              <DropBox onFileSelect={handleFile} onLink={handleAnyLink} onIntent={warmUp} />
             </div>
-            <LinkInput onYouTube={handleLink} onMediaLink={handleMediaLink} disabled={working} />
           </section>
         )}
 
         {working && (
-          <section className="space-y-4 mb-8">
-            <div className="bg-[var(--card)] border border-[var(--line-soft)] p-6 rounded-[var(--r-m)]">
-              <p className="text-xs text-[var(--fg-faint)]">{job.kind === 'file' ? 'File' : 'Link'}</p>
-              <p className="font-semibold text-lg truncate">{job.label}</p>
-            </div>
-            {job.kind === 'file' && !model.ready && (
-              <ModelStatus modelMB={model.mb} modelProgress={model.progress} modelReady={model.ready} backend={model.backend} />
-            )}
-            <WorkingNotes modelMB={model.mb} fileSize={fileRef.current?.size || 0} modelReady={model.ready} />
-            <ProgressBar
-              progress={status.progress}
-              statusMessage={status.message}
-              estimatedTime={status.eta}
+          <section className="mb-8">
+            <Working
+              label={job.label}
+              kind={job.kind}
+              model={model}
+              status={status}
+              audioReady={audioReady}
+              fileSize={fileRef.current?.size || 0}
+              words={words}
               onCancel={handleCancel}
-              isVisible
             />
-            {liveTranscript && <TranscriptOutput transcript={liveTranscript} isLive />}
           </section>
         )}
 
@@ -441,10 +472,10 @@ export default function App() {
           <section className="mb-12 space-y-4">
             <div className="p-6 bg-[var(--bad-soft)] border border-[var(--bad)] rounded-[var(--r-l)]">
               <p className="font-semibold text-[var(--bad)] mb-1">That didn't work</p>
-              <p className="text-sm text-[var(--fg)]">{error}</p>
+              <p className="text-base text-[var(--fg)]">{error}</p>
             </div>
             <div className="text-center">
-              <button onClick={reset} className="px-6 py-3 rounded-full text-sm font-semibold bg-[var(--card)] border border-[var(--line-soft)] hover:bg-[var(--bg-softest)] text-[var(--fg)]">
+              <button onClick={reset} className="px-6 py-3 rounded-full text-base font-semibold border border-[var(--line)] hover:border-[var(--brand)] text-[var(--fg)]">
                 Try again
               </button>
             </div>
@@ -453,7 +484,7 @@ export default function App() {
 
         {phase === 'done' && transcript && (
           <section className="space-y-8 mb-12">
-            <TranscriptOutput transcript={transcript} />
+            <TranscriptOutput transcript={transcript} onAnother={reset} />
             {canRunLarger && (
               <p className="text-sm text-[var(--fg-muted)]">
                 Want it more accurate?{' '}
@@ -472,19 +503,11 @@ export default function App() {
               </p>
             )}
             <EmailSignup />
-            <div className="text-center">
-              <button
-                onClick={reset}
-                className="px-8 py-4 rounded-full font-bold text-lg bg-[var(--brand-fill)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)]"
-              >
-                Transcribe something else
-              </button>
-            </div>
           </section>
         )}
 
-        {phase === 'idle' && <Explainer />}
-
+        {phase === 'idle' && <ExtensionCTA />}
+        {phase === 'idle' && <Questions />}
       </main>
 
       <Footer />

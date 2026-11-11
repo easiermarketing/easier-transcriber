@@ -65,3 +65,47 @@ textarea {
   resize: vertical;
   font-family: var(--font-mono);
 }
+
+/* ---- Redesign 11 Nov: one accent, a centre to the page, ink in water behind the top only ---- */
+.hero { position: relative; }
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -120px -20vw auto -20vw;
+  height: 520px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 55% at 28% 30%, rgba(110, 70, 255, 0.22), transparent 70%),
+    radial-gradient(34% 50% at 72% 22%, rgba(194, 8, 255, 0.12), transparent 70%),
+    radial-gradient(40% 55% at 55% 60%, rgba(6, 148, 255, 0.10), transparent 72%);
+  filter: blur(18px);
+  animation: ink 18s ease-in-out infinite alternate;
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+@keyframes ink {
+  from { transform: translate3d(-2%, 0, 0) scale(1); }
+  to { transform: translate3d(2%, 3%, 0) scale(1.06); }
+}
+
+.dropbox {
+  background: color-mix(in srgb, var(--brand-fill) 7%, var(--card));
+  border-color: color-mix(in srgb, var(--brand-fill) 28%, transparent);
+  border-style: dashed;
+  border-width: 2px;
+  transition-duration: 200ms;
+}
+.dropbox:hover { border-color: color-mix(in srgb, var(--brand-fill) 55%, transparent); }
+.dropbox-over {
+  background: color-mix(in srgb, var(--brand-fill) 18%, var(--card));
+  border-color: var(--brand-fill);
+  border-style: solid;
+}
+.live-text { color: var(--fg); }
+.bar { transition: width 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before { animation: none; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
