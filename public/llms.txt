@@ -4,3 +4,17 @@
 
 - [Home](https://transcribe.easiernow.co/): the tool, a how-it-works guide and FAQ
 - [Privacy](https://transcribe.easiernow.co/privacy/): what is and is not collected
+
+## Questions and answers
+
+- Is my file uploaded? No. A file you pick never leaves your device. It is turned into text inside your browser. A YouTube link is the one exception: our site asks YouTube for the video's captions and passes them back, and stores nothing. The privacy page has the detail.
+- What can I drop in? Video or audio: MP3, MP4, M4A, WAV, MOV, MKV, WebM, OGG and FLAC. Files up to about 2 GB work, and a longer recording simply takes longer. Files are transcribed in English only for now. A YouTube link gives you the captions the video already has, in its own language.
+- Is it really free? Yes. No account, no ads, no limit. Easier Now makes it, and the speech recognition runs on your own computer, so it costs us nothing to run for you.
+- Why is the first one slower? The first time, your browser downloads the speech model once (about 80 MB). It is saved on your device, so every later file skips that step and starts at once. The page shows the size and the time left while it downloads.
+- How long will my file take? On a laptop it is usually well under the length of the recording (a 10 minute file took under 3 minutes in our test), and slower on a phone. The page shows a running estimate and the reason for each wait. A file that is hours long needs a lot of memory and may not finish.
+- What can I save? Plain text, text with times, SRT subtitles and VTT subtitles. You can edit the text before you copy or save it.
+- Which languages does it handle? Files are transcribed in English only for now. A YouTube link gives you the captions the video already has, in whatever language they are in.
+- Does a YouTube link work for any video? It works when the video has captions. We ask YouTube for them and pass them back to your browser, which takes a couple of seconds. If a video has none, you can download it and drop the file in instead.
+- Does it work on a phone? Yes, on a recent phone, but the speech model is heavy, so it is slower than on a laptop. Keep the screen on and the tab open until it finishes. Wi-Fi is better than mobile data for the first download.
+- Can I transcribe a very long recording? Files up to about 2 GB work in most browsers. A very long one takes a long time and a lot of memory on your computer, because nothing is sent to a server. Close other heavy tabs first.
+- Do I need to make an account? No. There is no sign-up and no login. The email box after a result is optional.
