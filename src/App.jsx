@@ -119,6 +119,17 @@ export default function App() {
     handleFile(file);
   };
 
+  // The way back from a remembered larger-model choice.
+  const useSmaller = () => {
+    setAccurate(false);
+    setAccurateState(false);
+    forceWasmRef.current = true;
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    modelReadyRef.current = false;
+    setModel({ ready: false, progress: 0, backend: '', loading: false });
+  };
+
   const reset = () => {
     abortRef.current?.abort();
     audioSentRef.current = false;
@@ -444,6 +455,14 @@ export default function App() {
                   Run it again with the larger speech model
                 </button>{' '}
                 (500 MB, downloaded once).
+              </p>
+            )}
+            {job?.kind === 'file' && accurate && (
+              <p className="text-sm text-[var(--fg-muted)]">
+                Used the larger speech model, as you chose before.{' '}
+                <button onClick={useSmaller} className="text-[var(--brand)] font-semibold hover:underline">
+                  Go back to the small one (80 MB, quicker to start)
+                </button>
               </p>
             )}
             <EmailSignup />
