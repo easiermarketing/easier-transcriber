@@ -86,7 +86,7 @@ async function decodeWithFFmpeg(file, onProgress) {
 // memory, so bigger files, audio or video, go straight to ffmpeg.
 const BROWSER_DECODE_LIMIT = 150 * 1024 * 1024;
 
-export async function extractAudio(file, { isVideo, onProgress } = {}) {
+export async function extractAudio(file, { isVideo, onProgress, onStage } = {}) {
   if (file.size < BROWSER_DECODE_LIMIT) {
     try {
       return await decodeInBrowser(await file.arrayBuffer());
@@ -95,7 +95,7 @@ export async function extractAudio(file, { isVideo, onProgress } = {}) {
     }
   }
   try {
-    return await decodeWithFFmpeg(file, onProgress);
+    return await decodeWithFFmpeg(file, onProgress, onStage);
   } catch (error) {
     throw new Error(`Couldn't read the audio in this file. ${error.message}`);
   }

@@ -282,6 +282,7 @@ export default function App() {
       const audio = await extractAudio(file, {
         isVideo,
         onProgress: (p) => setStatus({ message: 'Pulling the audio out of the video', progress: p, eta: 0 }),
+        onStage: (stage) => { if (stage === 'fetching-reader') setStatus({ message: 'Getting the video reader', progress: 0, eta: 0 }); else if (stage === 'reading') setStatus({ message: isVideo ? 'Pulling the audio out of the video' : 'Reading the audio', progress: 0, eta: 0 }); },
       });
       if (fileRef.current !== file) return; // cancelled or replaced meanwhile
       // Kept (not transferred) so we can hand it to a CPU worker if the GPU stalls.

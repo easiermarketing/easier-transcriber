@@ -24,7 +24,7 @@ export default function Working({ label, kind, model, status, audioReady, fileSi
   // Which stage are we in?
   let stage;
   if (!isFile) stage = 'single';
-  else if (!audioReady && status.message && /Reading|Pulling|Downloading the file/.test(status.message)) stage = 'audio';
+  else if (!audioReady && status.message && /Reading|Pulling|Downloading the file|Getting the video reader/.test(status.message)) stage = 'audio';
   else if (!model.ready) stage = 'model';
   else stage = 'text';
 
@@ -57,6 +57,10 @@ export default function Working({ label, kind, model, status, audioReady, fileSi
     reason = setting
       ? 'The download is done. It sets itself up on your device the first time only.'
       : 'One time only, so your file never has to leave your device. It is saved here, and next time this step is skipped.';
+  } else if (stage === 'audio' && /video reader/.test(status.message)) {
+    title = 'Getting the video reader';
+    numbers = 'about 32 MB, one time';
+    reason = 'This kind of file needs a helper tool. It comes once from unpkg.com, a public code host, and is saved on your device. Your file is not sent anywhere.';
   } else if (stage === 'audio') {
     title = kind === 'file' && /Pulling/.test(status.message) ? 'Pulling the audio out of the video' : status.message || 'Reading the audio';
     numbers = status.progress > 0 ? `${Math.round(status.progress * 100)}%` : fileSize ? formatFileSize(fileSize) : '';
