@@ -145,7 +145,7 @@ export default function TranscriptOutput({ transcript, onAnother }) {
         className={`w-full h-[28rem] bg-[var(--card)] rounded-[var(--r-l)] p-5 sm:p-8 leading-relaxed text-[var(--fg)] border border-[var(--line-soft)] focus:border-[var(--brand)] focus:outline-none ${
           isSubtitles ? 'font-mono text-sm' : 'text-lg'
         }`}
-        style={isSubtitles ? undefined : { maxWidth: '100%' }}
+        style={isSubtitles ? undefined : { fontFamily: 'var(--font-body)' }}
       />
       <p className="text-sm text-[var(--fg-faint)]">
         {edits[format] !== undefined ? 'Edited. Copy and Save keep your changes.' : 'You can edit the text before you copy it.'}
