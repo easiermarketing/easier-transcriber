@@ -26,7 +26,7 @@ export default function ModelStatus({ modelMB, modelProgress, modelReady, backen
   const title = preparing ? 'Setting up on your device' : downloading ? 'Downloading the speech model' : 'Getting ready';
   const detail = preparing
     ? 'The download is done. It now sets itself up, which can take a minute or two the first time.'
-    : `First time only${modelMB ? `, about ${modelMB} MB` : ''}. After that it loads from your browser's cache.`;
+    : `Downloading the speech model once${modelMB ? ` (${modelMB} MB)` : ''} so everything runs on your device and nothing is uploaded. It is saved here, so next time it starts straight away.`;
 
   return (
     <div className="space-y-3 bg-[var(--card)] border border-[var(--line-soft)] p-6 rounded-[var(--r-m)]" role="status">

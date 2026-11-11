@@ -66,6 +66,18 @@ export default function App() {
   const resultRef = useRef(null);
 
   useEffect(() => () => workerRef.current?.terminate(), []);
+  const phaseRef = useRef('idle');
+  phaseRef.current = phase;
+  // Start fetching the speech model as soon as someone shows they are about to use it,
+  // so most of the first-run download is done by the time a file is chosen.
+  const warmUp = () => {
+    if (phaseRef.current === 'idle' && !workerRef.current) getWorker();
+  };
+  useEffect(() => {
+    if (isLightDevice() || navigator.connection?.saveData) return undefined;
+    const id = window.setTimeout(warmUp, 2500);
+    return () => window.clearTimeout(id);
+  }, []);
   // Keep a phone screen awake while a long job runs.
   useEffect(() => {
     if (phase !== 'working' || !navigator.wakeLock) return undefined;
@@ -149,6 +161,13 @@ export default function App() {
         setPhase('done');
         break;
       case 'error':
+        if (phaseRef.current === 'idle') {
+          // The background head start failed: stay quiet, try again when a file is chosen.
+          workerRef.current?.terminate();
+          workerRef.current = null;
+          setModel({ ready: false, progress: 0, backend: '', loading: false });
+          break;
+        }
         setModel((m) => ({ ...m, loading: false }));
         fail(data.error);
         break;
@@ -161,7 +180,15 @@ export default function App() {
     if (!workerRef.current) {
       workerRef.current = new Worker(new URL('./workers/transcriber.worker.js', import.meta.url), { type: 'module' });
       workerRef.current.onmessage = handleWorkerMessage;
-      workerRef.current.onerror = (e) => fail(e.message || 'Something went wrong in the transcriber.');
+      workerRef.current.onerror = (e) => {
+        if (phaseRef.current === 'idle') {
+          workerRef.current?.terminate();
+          workerRef.current = null;
+          setModel({ ready: false, progress: 0, backend: '', loading: false });
+          return;
+        }
+        fail(e.message || 'Something went wrong in the transcriber.');
+      };
       workerRef.current.postMessage({ type: 'init', forceWasm: forceWasmRef.current });
       setModel((m) => ({ ...m, loading: true }));
     }
@@ -344,7 +371,9 @@ export default function App() {
 
         {phase === 'idle' && (
           <section id="tool" className="space-y-4 mb-12">
-            <UploadZone onFileSelect={handleFile} disabled={working} />
+            <div onPointerEnter={(e) => { if (e.pointerType === 'mouse') warmUp(); }} onDragEnter={warmUp} onClickCapture={warmUp} onFocusCapture={warmUp}>
+              <UploadZone onFileSelect={handleFile} disabled={working} />
+            </div>
             <LinkInput onYouTube={handleLink} onMediaLink={handleMediaLink} disabled={working} />
             {isLightDevice() && !workerRef.current && (
               <label className="flex items-start gap-3 text-sm text-[var(--fg-muted)] cursor-pointer">
