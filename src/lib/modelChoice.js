@@ -18,5 +18,5 @@ export function setAccurate(on) {
 }
 
 export function startOnProcessor() {
-  return isLightDevice() && !getAccurate();
+  return !getAccurate();
 }

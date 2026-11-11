@@ -104,6 +104,21 @@ export default function App() {
     return () => clearInterval(timer);
   }, [phase, job]);
 
+  // Offered under a finished transcript: run the same file again with the larger model.
+  const canRunLarger = job?.kind === 'file' && !accurate && typeof navigator !== 'undefined' && Boolean(navigator.gpu) && Boolean(fileRef.current);
+  const runLarger = () => {
+    const file = fileRef.current;
+    if (!file) return;
+    setAccurate(true);
+    setAccurateState(true);
+    forceWasmRef.current = false;
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    modelReadyRef.current = false;
+    setModel({ ready: false, progress: 0, backend: '', loading: false });
+    handleFile(file);
+  };
+
   const reset = () => {
     abortRef.current?.abort();
     audioSentRef.current = false;
@@ -375,12 +390,6 @@ export default function App() {
               <UploadZone onFileSelect={handleFile} disabled={working} />
             </div>
             <LinkInput onYouTube={handleLink} onMediaLink={handleMediaLink} disabled={working} />
-            {isLightDevice() && !workerRef.current && (
-              <label className="flex items-start gap-3 text-sm text-[var(--fg-muted)] cursor-pointer">
-                <input type="checkbox" className="mt-1" checked={accurate} onChange={(e) => { setAccurate(e.target.checked); setAccurateState(e.target.checked); forceWasmRef.current = !e.target.checked; }} />
-                <span><b className="text-[var(--fg)]">More accurate (500 MB)</b><br />Off: a smaller 80 MB model, quicker on phones and slow links. On: bigger download, on your graphics chip.</span>
-              </label>
-            )}
           </section>
         )}
 
@@ -428,6 +437,15 @@ export default function App() {
         {phase === 'done' && transcript && (
           <section className="space-y-8 mb-12">
             <TranscriptOutput transcript={transcript} />
+            {canRunLarger && (
+              <p className="text-sm text-[var(--fg-muted)]">
+                Want it more accurate?{' '}
+                <button onClick={runLarger} className="text-[var(--brand)] font-semibold hover:underline">
+                  Run it again with the larger speech model
+                </button>{' '}
+                (500 MB, downloaded once).
+              </p>
+            )}
             <EmailSignup />
             <div className="text-center">
               <button
