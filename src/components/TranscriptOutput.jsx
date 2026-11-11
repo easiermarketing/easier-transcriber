@@ -66,7 +66,7 @@ export default function TranscriptOutput({ transcript, onAnother }) {
   };
 
   const label = transcript.via === 'helper' ? SOURCE_LABELS.helper : SOURCE_LABELS[transcript.method];
-  const words = value.split(/s+/).filter(Boolean).length;
+  const words = value.split(/\s+/).filter(Boolean).length;
   const ext = FORMAT_EXTENSIONS[format];
 
   return (
