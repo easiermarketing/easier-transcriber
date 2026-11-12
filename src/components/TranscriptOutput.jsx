@@ -5,7 +5,7 @@ import { AI_APPS, buildAskPrompt } from '../lib/askAI';
 
 const TABS = [
   { id: 'text', label: 'Text' },
-  { id: 'timestamped', label: 'Timestamped' },
+  { id: 'timestamped', label: 'With times' },
   { id: 'srt', label: 'SRT' },
   { id: 'vtt', label: 'VTT' },
 ];

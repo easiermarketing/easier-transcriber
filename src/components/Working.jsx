@@ -53,7 +53,7 @@ export default function Working({ label, kind, model, status, audioReady, fileSi
     title = setting ? 'Setting up the speech model' : 'Getting the speech model';
     const elapsed = downloadStart.current ? (now - downloadStart.current) / 1000 : 0;
     const left = downloading && modelPct >= 3 ? (elapsed / modelPct) * (100 - modelPct) : 0;
-    numbers = setting ? 'a few seconds to a minute' : downloading ? `${modelPct}% of ${mb}${left > 0 ? `, about ${formatTimeShort(left)} left` : ''}` : mb;
+    numbers = setting ? 'a few seconds to a minute' : downloading ? `${model.mb ? `${Math.round((model.progress || 0) * model.mb)} of ${mb}` : mb}${left > 0 ? `, about ${formatTimeShort(left)} left` : ''}` : mb;
     reason = setting
       ? 'The download is done. It sets itself up on your device the first time only.'
       : 'One time only, so your file never has to leave your device. It is saved here, and next time this step is skipped.';
@@ -63,12 +63,12 @@ export default function Working({ label, kind, model, status, audioReady, fileSi
     reason = 'This kind of file needs a helper tool. It comes once from unpkg.com, a public code host, and is saved on your device. Your file is not sent anywhere.';
   } else if (stage === 'audio') {
     title = kind === 'file' && /Pulling/.test(status.message) ? 'Pulling the audio out of the video' : status.message || 'Reading the audio';
-    numbers = status.progress > 0 ? `${Math.round(status.progress * 100)}%` : fileSize ? formatFileSize(fileSize) : '';
+    numbers = fileSize ? formatFileSize(fileSize) : '';
     reason = fileSize >= BIG_FILE ? 'A big file takes longer to read. It all happens on your device.' : 'Reading the sound from the file, on your device.';
   } else if (stage === 'text') {
     const p = Math.round((status.progress || 0) * 100);
     title = 'Turning it into text';
-    numbers = status.eta > 0 ? `${p}%, about ${formatTimeShort(status.eta)} left` : p > 0 ? `${p}%` : 'first part under way';
+    numbers = status.eta > 0 ? `about ${formatTimeShort(status.eta)} left` : 'first part under way';
     reason = fileSize >= BIG_FILE
       ? 'Your computer does the listening, which is why a long file takes a while. Keep this tab open.'
       : 'Your computer does the listening, so nothing is uploaded. Keep this tab open.';

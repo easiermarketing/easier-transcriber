@@ -8,6 +8,7 @@ export default function DropBox({ onFileSelect, onLink, onIntent }) {
   const [isDragging, setIsDragging] = useState(false);
   const [link, setLink] = useState('');
   const [error, setError] = useState('');
+  const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
   const pick = (file) => {
     setError('');
@@ -70,9 +71,9 @@ export default function DropBox({ onFileSelect, onLink, onIntent }) {
           <circle cx="24" cy="24" r="22.5" stroke="currentColor" strokeWidth="2" />
           <path d="M24 32V15m0 0-7 7m7-7 7 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="block text-xl font-semibold">{isDragging ? 'Drop it here' : 'Drop a video or audio file'}</span>
+        <span className="block text-xl font-semibold">{isDragging ? 'Drop it here' : touch ? 'Choose a video or audio file' : 'Drop a video or audio file'}</span>
         <span className="block text-sm text-[var(--fg-muted)] mt-1">
-          or <span className="text-[var(--brand)] font-semibold underline underline-offset-2">choose one</span>
+          {touch ? 'from your phone or tablet' : <>or <span className="text-[var(--brand)] font-semibold underline underline-offset-2">choose one</span></>}
         </span>
       </button>
 

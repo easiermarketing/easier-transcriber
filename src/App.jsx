@@ -224,7 +224,8 @@ export default function App() {
           break;
         }
         setModel((m) => ({ ...m, loading: false }));
-        fail(data.error);
+        console.error(data.error);
+        fail('Something went wrong while turning the sound into text. Try again, or choose a shorter file.');
         break;
       default:
         break;
@@ -242,7 +243,8 @@ export default function App() {
           setModel({ ready: false, progress: 0, backend: '', loading: false });
           return;
         }
-        fail(e.message || 'Something went wrong in the transcriber.');
+        console.error(e);
+        fail('Something went wrong while turning the sound into text. Try again, or choose a shorter file.');
       };
       workerRef.current.postMessage({ type: 'init', forceWasm: forceWasmRef.current });
       setModel((m) => ({ ...m, loading: true }));
@@ -431,7 +433,7 @@ export default function App() {
 
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pb-16">
         <section className="hero text-center pt-10 sm:pt-16 pb-8 sm:pb-10">
-          <h1 className="text-3xl sm:text-5xl font-bold leading-tight text-[var(--fg)]">
+          <h1 className="text-3xl sm:text-5xl font-bold leading-tight text-[var(--fg)]" style={{ textWrap: 'balance' }}>
             Turn any video, audio or YouTube link into text
           </h1>
           <p className="text-lg sm:text-xl text-[var(--fg-muted)] mt-4">Free. No sign-up. Your files stay on your device.</p>
@@ -477,7 +479,7 @@ export default function App() {
             </div>
             <div className="text-center">
               <button onClick={reset} className="px-6 py-3 rounded-full text-base font-semibold border border-[var(--line)] hover:border-[var(--brand)] text-[var(--fg)]">
-                Try again
+                Choose another file
               </button>
             </div>
           </section>

@@ -86,7 +86,23 @@ async function decodeWithFFmpeg(file, onProgress) {
 // memory, so bigger files, audio or video, go straight to ffmpeg.
 const BROWSER_DECODE_LIMIT = 150 * 1024 * 1024;
 
+// A quick look at the first bytes: does this even look like audio or video?
+async function looksLikeMedia(file) {
+  if (file.size < 1024) return false;
+  const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const at = (i, text) => [...text].every((c, k) => b[i + k] === c.charCodeAt(0));
+  return (
+    at(0, 'RIFF') || at(0, 'ID3') || at(0, 'OggS') || at(0, 'fLaC') || at(0, 'FORM') ||
+    at(4, 'ftyp') || at(4, 'moov') || at(4, 'mdat') || at(4, 'wide') || at(4, 'free') ||
+    (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) || // MKV and WebM
+    (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) // MP3 frame
+  );
+}
+
+export const UNREADABLE = "We couldn't read this file. It may be damaged, or not really audio or video. Choose another file and try again.";
+
 export async function extractAudio(file, { isVideo, onProgress, onStage } = {}) {
+  if (!(await looksLikeMedia(file))) throw new Error(UNREADABLE);
   if (file.size < BROWSER_DECODE_LIMIT) {
     try {
       return await decodeInBrowser(await file.arrayBuffer());
@@ -97,6 +113,7 @@ export async function extractAudio(file, { isVideo, onProgress, onStage } = {}) 
   try {
     return await decodeWithFFmpeg(file, onProgress, onStage);
   } catch (error) {
-    throw new Error(`Couldn't read the audio in this file. ${error.message}`);
+    console.error(error);
+    throw new Error(error.message === 'This file has no audio track.' ? 'This file has no sound in it. Choose another file.' : UNREADABLE);
   }
 }
