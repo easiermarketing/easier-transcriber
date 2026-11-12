@@ -70,11 +70,14 @@ export default function App() {
   phaseRef.current = phase;
   // Start fetching the speech model as soon as someone shows they are about to use it,
   // so most of the first-run download is done by the time a file is chosen.
-  const warmUp = () => {
+  const warmUp = (e) => {
+    // A click means the person is choosing a file now, so always start. Hover, drag, focus and idle
+    // only start on a fast, non-phone connection that is not in saved-data mode.
+    const chosen = e?.type === 'click';
+    if (!chosen && (isLightDevice() || navigator.connection?.saveData)) return;
     if (phaseRef.current === 'idle' && !workerRef.current) getWorker();
   };
   useEffect(() => {
-    if (isLightDevice() || navigator.connection?.saveData) return undefined;
     const id = window.setTimeout(warmUp, 2500);
     return () => window.clearTimeout(id);
   }, []);
