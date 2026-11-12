@@ -31,7 +31,7 @@ export default function EmailSignup() {
     return (
       <div className="text-center py-4" role="status">
         <p className="font-semibold mb-1">Thanks, you're on the list.</p>
-        <p className="text-sm text-[var(--fg-muted)]">The setup steps will arrive by email. You can unsubscribe in 1 click.</p>
+        <p className="text-sm text-[var(--fg-muted)]">Your first tip is on its way. You can unsubscribe in 1 click.</p>
       </div>
     );
   }
