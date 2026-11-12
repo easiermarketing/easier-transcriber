@@ -41,7 +41,7 @@ export default function EmailSignup() {
       <label htmlFor="signup-email" className="block text-base font-medium mb-3">
         Want tips and updates by email?
       </label>
-      <p className="text-sm text-[var(--fg-muted)] mb-4">Free. We never email your transcript.</p>
+      <p className="text-sm text-[var(--fg-muted)] mb-4">Free.</p>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <input

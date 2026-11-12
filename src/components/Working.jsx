@@ -70,8 +70,8 @@ export default function Working({ label, kind, model, status, audioReady, fileSi
     title = 'Turning it into text';
     numbers = status.eta > 0 ? `about ${formatTimeShort(status.eta)} left` : 'first part under way';
     reason = fileSize >= BIG_FILE
-      ? 'Your computer does the listening, which is why a long file takes a while. Keep this tab open.'
-      : 'Your computer does the listening, so nothing is uploaded. Keep this tab open.';
+      ? 'Your device does the listening, which is why a long file takes a while. Keep this tab open.'
+      : 'Your device does the listening, so nothing is uploaded. Keep this tab open.';
   } else {
     title = status.message || 'Working';
     numbers = status.eta > 0 ? `about ${formatTimeShort(status.eta)} left` : '';
