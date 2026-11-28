@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" type="image/png" href="/easier-icon.png"><title>Privacy policy - Easier Transcribe</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><style>h3{font-size:1rem;margin-top:1.4em}body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#f4f0ff;color:#14101f;line-height:1.65}main{max-width:720px;margin:0 auto;padding:32px 16px 64px}.card{background:#fff;border:1px solid #e6e0f5;border-radius:20px;padding:24px 20px}h1{font-size:1.7rem;line-height:1.2}h2{font-size:1.15rem;margin-top:1.8em}a{color:#6b3cff}code{background:#f4f0ff;padding:1px 5px;border-radius:6px;font-size:.9em}li{margin:.3em 0}.back{display:inline-block;margin-bottom:16px;font-weight:600;text-decoration:none}</style></head><body><main><a class="back" href="/">Easier Transcribe</a><div class="card">
 <h1>Privacy policy: Easier Transcribe</h1>
-<p>Last updated: 12 November 2026.</p>
+<p>Last updated: 28 November 2026.</p>
 <p>Easier Transcribe is a website (transcribe.easiernow.co) and a Chrome extension, both made by Easier Now. This policy has one section for each. The extension section is the second one.</p>
 <p>Questions: use the <a href="https://easiernow.co/contact">contact form</a>.</p>
 <h2>The website: transcribe.easiernow.co</h2>
@@ -8,13 +8,14 @@
 <ul>
 <li>A video or audio file you pick is never uploaded. Speech recognition runs in your browser on your own device.</li>
 <li>Your transcript stays in the page. We do not receive or save it.</li>
-<li>No account, no ads, no cookies of our own, and no analytics code on the page.</li>
+<li>No account, no ads and no analytics code on the page. The only cookie of our own is a short one set after you join the email list (see below).</li>
 <li>Two things do reach a server of ours: a YouTube link you paste, and an email address you choose to type into the optional list box. Both are described below.</li>
 </ul>
 <h3>When you paste a YouTube link</h3>
 <p>Your browser cannot ask YouTube for captions directly, so the page asks a small function on our own site, <code>/api/youtube</code>. It receives the 11-character video ID and a language code. It asks YouTube for that video's captions and sends them back to your browser. Our code stores nothing and writes no log of it. The site is hosted by Cloudflare, which handles the request like any web request and may keep the returned caption text in its cache for up to 30 minutes. If a video has no captions, or YouTube refuses the request, you can transcribe the file instead and nothing is sent anywhere.</p>
 <h3>When you join the email list</h3>
 <p>The box after a result is optional. If you type an address and press the button, the page sends that address, and nothing else, to <code>/api/subscribe</code>. It is added to a list held by our email provider, Resend, so we can send you a tip now and then. Your transcript, the file name and the video link are never sent. Every email has an unsubscribe link. To be removed, use it or write to us through the contact form.</p>
+<p>After you join, the page offers 3 optional questions (what you record, team size, where your notes go). Each one can be skipped. Any answer you tap is saved with your address at Resend, so the tips can fit what you do. To let those answers find your address, the sign-up sets one cookie of ours, <code>et_quiz</code>: it holds your address in signed form, is sent only to <code>/api/quiz</code>, cannot be read by the page's scripts, and expires after 1 hour.</p>
 <h3>Other places the page connects</h3>
 <ul>
 <li>huggingface.co: the first time you transcribe a file, your browser downloads the speech model (about 80 MB, or about 500 MB if you choose the larger model under a finished result). Hugging Face sees a normal file download. No audio or text is sent.</li>
@@ -61,7 +62,7 @@
 <h3>What we do not do</h3>
 <ul>
 <li>We do not collect, store, sell or share your data. We never receive it.</li>
-<li>We do not use cookies or identifiers of our own.</li>
+<li>We use no cookies or identifiers of our own apart from the 1-hour <code>et_quiz</code> cookie set only after you join the email list.</li>
 <li>We do not read your browsing history or watch pages you have not clicked the button on.</li>
 <li>We do not use your data for ads, credit or lending.</li>
 </ul>

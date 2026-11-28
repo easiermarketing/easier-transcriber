@@ -44,10 +44,10 @@ export default function SignupQuiz() {
       <div className="mt-4">
         <p className="text-sm text-[var(--fg-muted)] mb-3">3 quick questions so the tips fit what you do? All optional.</p>
         <div className="flex gap-3 justify-center">
-          <button type="button" onClick={() => setStep(0)} className="px-5 py-2.5 rounded-full font-semibold bg-[var(--brand-fill)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)]">
+          <button type="button" onClick={() => setStep(0)} className="whitespace-nowrap px-5 py-2.5 rounded-full font-semibold bg-[var(--brand-fill)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)]">
             Answer 3 questions
           </button>
-          <button type="button" onClick={() => setStep(QUESTIONS.length + 1)} className="px-5 py-2.5 rounded-full text-[var(--fg-muted)] hover:text-[var(--fg)]">
+          <button type="button" onClick={() => setStep(QUESTIONS.length + 1)} className="whitespace-nowrap px-4 py-2.5 rounded-full text-[var(--fg-muted)] hover:text-[var(--fg)]">
             No thanks
           </button>
         </div>

@@ -75,7 +75,7 @@ export default function EmailSignup() {
           {message}
         </p>
       )}
-      <p className="text-sm text-[var(--fg-faint)] mt-3">We keep only your address and never your transcript. Unsubscribe any time.</p>
+      <p className="text-sm text-[var(--fg-faint)] mt-3">We keep your address, never your transcript. Unsubscribe any time.</p>
     </form>
   );
 }
