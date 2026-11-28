@@ -9,11 +9,21 @@
  * it checks the address and stores nothing.
  */
 
-const json = (body, status = 200) =>
+import { makeCookie, secretFor } from './_quiz.js';
+
+const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra },
   });
+
+// After a sign-up, a signed 1-hour cookie lets the optional quiz save answers
+// onto this contact. Without a quiz secret on the live site, no quiz is offered.
+async function joined(request, env, email, stored) {
+  const secret = secretFor(request, env);
+  if (!secret) return json({ ok: true, stored, quiz: false });
+  return json({ ok: true, stored, quiz: true }, 200, { 'Set-Cookie': await makeCookie(secret, email) });
+}
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 
@@ -38,7 +48,7 @@ export async function onRequestPost({ request, env }) {
     // The real site refuses, so nobody is told they're on a list that doesn't exist.
     const live = ['transcribe.easiernow.co', 'easier-transcribe.pages.dev'].includes(new URL(request.url).hostname);
     if (live) return json({ error: "Sign-up isn't open yet. Try again soon." }, 503);
-    return json({ ok: true, stored: false });
+    return joined(request, env, email, false);
   }
 
   const response = await fetch('https://api.resend.com/contacts', {
@@ -47,5 +57,5 @@ export async function onRequestPost({ request, env }) {
     body: JSON.stringify({ email, unsubscribed: false, segments: [{ id: env.RESEND_SEGMENT_ID }] }),
   });
   if (!response.ok) return json({ error: "That didn't go through. Try again in a minute." }, 502);
-  return json({ ok: true, stored: true });
+  return joined(request, env, email, true);
 }

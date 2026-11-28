@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import SignupQuiz from './SignupQuiz';
 
 // Optional email box shown after a result. It sends the address and nothing
 // else: never the transcript, the file name or the link.
@@ -6,6 +7,7 @@ export default function EmailSignup() {
   const [email, setEmail] = useState('');
   const [state, setState] = useState('idle'); // idle | sending | done | error
   const [message, setMessage] = useState('');
+  const [quiz, setQuiz] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -20,6 +22,7 @@ export default function EmailSignup() {
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || "That didn't go through. Try again in a minute.");
+      setQuiz(Boolean(body.quiz));
       setState('done');
     } catch (error) {
       setState('error');
@@ -32,6 +35,7 @@ export default function EmailSignup() {
       <div className="text-center py-4" role="status">
         <p className="font-semibold mb-1">Thanks, you're on the list.</p>
         <p className="text-sm text-[var(--fg-muted)]">Your first tip is on its way. You can unsubscribe in 1 click.</p>
+        {quiz && <SignupQuiz />}
       </div>
     );
   }
