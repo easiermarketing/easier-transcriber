@@ -7,7 +7,7 @@
  * Whisper base on the CPU (WASM), which is about twice as fast as small there.
  */
 
-import { pipeline, env } from '@huggingface/transformers';
+import { pipeline, env, Tensor } from '@huggingface/transformers';
 import { SAMPLE_RATE, dropRepeats, isSilent, round, splitAtQuietPoints, toSegments } from '@local/blocks.js';
 
 env.allowLocalModels = false;
@@ -29,6 +29,49 @@ const GPU_SETUP_MS = 60000;
 
 let transcriber = null;
 let loading = null;
+let onGpu = false;
+
+/*
+ * My words: on the graphics chip (Whisper small) the word list goes in as a prompt, so close calls
+ * like "midge" / "Mage" go the listed way. transformers.js 4.3 has no prompt_ids, so we pass
+ * <|startofprev|> + the sentence + <|startoftranscript|> as decoder_input_ids and cut the prompt off
+ * the output again. Not on the processor (Whisper base): there it broke the timestamps and, on quiet
+ * audio, repeated the prompt (tested 30 Nov).
+ */
+let promptWrapped = false;
+function promptIds(sentence) {
+  const tok = transcriber.tokenizer;
+  const id = (s) => tok.convert_tokens_to_ids([s])[0];
+  const prompt = tok.encode(` ${sentence}`, { add_special_tokens: false }).slice(-200);
+  return [id('<|startofprev|>'), ...prompt, id('<|startoftranscript|>')];
+}
+function wrapGenerate() {
+  if (promptWrapped) return;
+  promptWrapped = true;
+  const model = transcriber.model;
+  const generate = model.generate.bind(model);
+  const sot = transcriber.tokenizer.convert_tokens_to_ids(['<|startoftranscript|>'])[0];
+  model.generate = async (args) => {
+    const out = await generate(args);
+    if (!args.decoder_input_ids) return out;
+    const seq = out.sequences ?? out;
+    const ids = seq.tolist()[0];
+    const at = ids.findIndex((x) => Number(x) === sot);
+    if (at <= 0) return out;
+    const kept = ids.slice(at);
+    const tensor = new Tensor('int64', BigInt64Array.from(kept.map((x) => BigInt(x))), [1, kept.length]);
+    return out.sequences ? { ...out, sequences: tensor } : tensor;
+  };
+}
+const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+// On near-silence Whisper can say the prompt back. Drop any segment that is only that.
+function notPromptEcho(sentence) {
+  const p = squash(sentence);
+  return (seg) => {
+    const t = squash(seg.text || '');
+    return !t || !p.includes(t);
+  };
+}
 
 async function hasWebGPU() {
   try {
@@ -90,6 +133,7 @@ function load({ forceWasm = false } = {}) {
         // Also compiles the GPU shaders, so the first real block starts quickly.
         const test = new Float32Array(SAMPLE_RATE).map(() => (Math.random() - 0.5) * 0.02);
         await withTimeout(transcriber(test), GPU_TEST_MS);
+        onGpu = true;
         self.postMessage({ type: 'model-ready', backend: 'your graphics chip (WebGPU)', model: 'small' });
         return;
       } catch (error) {
@@ -129,6 +173,10 @@ self.onmessage = async ({ data }) => {
     try {
       await load(data);
       const samples = data.audio;
+      const sentence = onGpu && typeof data.prompt === 'string' ? data.prompt.slice(0, 1000) : '';
+      if (sentence) wrapGenerate();
+      const promptOpts = sentence ? { decoder_input_ids: promptIds(sentence) } : {};
+      const keep = sentence ? notPromptEcho(sentence) : () => true;
       const duration = samples.length / SAMPLE_RATE;
       const segments = [];
 
@@ -148,8 +196,8 @@ self.onmessage = async ({ data }) => {
         const audio = samples.subarray(start, end);
 
         if (!isSilent(audio)) {
-          const result = await transcriber(audio, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true });
-          const fresh = toSegments(result, offset, blockEnd);
+          const result = await transcriber(audio, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true, ...promptOpts });
+          const fresh = toSegments(result, offset, blockEnd).filter(keep);
           segments.push(...fresh);
           self.postMessage({ type: 'partial', segments: fresh });
         }

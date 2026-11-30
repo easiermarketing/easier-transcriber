@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { isValidFile, formatFileSize, ALL_SUPPORTED } from '../lib/utils';
 import { classifyLink } from '../lib/links';
+import MyWords from './MyWords';
 
 // One box for everything: drop a file, choose one, or paste a link.
 export default function DropBox({ onFileSelect, onLink, onIntent }) {
@@ -102,6 +103,7 @@ export default function DropBox({ onFileSelect, onLink, onIntent }) {
       </form>
 
       <p className="text-sm text-[var(--fg-muted)] mt-5">English only for now. MP3, MP4, M4A, WAV, MOV, MKV and more.</p>
+      <MyWords />
 
       {error && (
         <p className="mt-4 text-sm text-[var(--bad)]" role="alert">{error}</p>

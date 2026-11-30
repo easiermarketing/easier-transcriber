@@ -9,6 +9,7 @@ import ExtensionCTA from './components/ExtensionCTA';
 import Working from './components/Working';
 import TranscriptOutput from './components/TranscriptOutput';
 import HelperPanel from './components/HelperPanel';
+import { getWords, promptSentence, fixTranscript } from './lib/myWords';
 import { isLightDevice, getAccurate, setAccurate, startOnProcessor } from './lib/modelChoice';
 import { extractAudio } from './lib/audio';
 import { getYouTubeCaptions } from './lib/youtube';
@@ -203,7 +204,7 @@ export default function App() {
         break;
       case 'partial':
         lastProgressRef.current = Date.now();
-        setPartial((current) => [...current, ...data.segments]);
+        setPartial((current) => [...current, ...fixTranscript({ segments: data.segments }, getWords()).segments]);
         break;
       case 'progress': {
         lastProgressRef.current = Date.now();
@@ -213,7 +214,7 @@ export default function App() {
         break;
       }
       case 'complete':
-        setTranscript({ ...data.result, title: fileRef.current?.name, source: fileRef.current?.name });
+        setTranscript({ ...fixTranscript(data.result, getWords()), title: fileRef.current?.name, source: fileRef.current?.name });
         setPartial([]);
         audioRef.current = null;
         setPhase('done');
@@ -268,7 +269,7 @@ export default function App() {
     const worker = getWorker();
     if (audioSentRef.current && audioRef.current) {
       startedRef.current = Date.now();
-      worker.postMessage({ type: 'transcribe', audio: audioRef.current, forceWasm: true });
+      worker.postMessage({ type: 'transcribe', audio: audioRef.current, forceWasm: true, prompt: promptSentence(getWords()) });
     }
   }
 
@@ -297,7 +298,7 @@ export default function App() {
       startedRef.current = Date.now();
       lastProgressRef.current = Date.now();
       setStatus({ message: modelReadyRef.current ? runningOnRef.current : 'Getting ready', progress: 0, eta: 0 });
-      getWorker().postMessage({ type: 'transcribe', audio, forceWasm: forceWasmRef.current });
+      getWorker().postMessage({ type: 'transcribe', audio, forceWasm: forceWasmRef.current, prompt: promptSentence(getWords()) });
     } catch (e) {
       fail(e.message);
     }
@@ -314,7 +315,7 @@ export default function App() {
     try {
       const result = await getYouTubeCaptions(link);
       if (controller.signal.aborted) return;
-      setTranscript(result);
+      setTranscript(fixTranscript(result, getWords()));
       setPhase('done');
     } catch (e) {
       if (controller.signal.aborted) return;
@@ -399,7 +400,7 @@ export default function App() {
           setStatus({ message: message || 'Transcribing on your computer', progress, eta: progress > 0.02 ? elapsed / progress - elapsed : 0 });
         },
       });
-      setTranscript(result);
+      setTranscript(fixTranscript(result, getWords()));
       setPhase('done');
     } catch (e) {
       if (!controller.signal.aborted) fail(e.message);
